@@ -39,9 +39,6 @@ public class BerthaTeleOpPedroDrive extends OpMode {
     private double powerMultiplier = 1.0;
     private final PoseFactory p = PoseFactory.degrees();
         private final Pose Launch_Spot_A = p.of(55, 8, 270);
-        private final Pose Launch_Spot_B = p.of(55, 8, 270);
-        private final Pose Launch_Spot_C = p.of(55, 8, 270);
-        private final Pose Launch_Spot_D = p.of(55, 8, 270);
     private static final double Stick_cancel = 0.3; //for cancelling the autodrive
     private boolean autoDriving = false;
     private boolean prevA = false;
