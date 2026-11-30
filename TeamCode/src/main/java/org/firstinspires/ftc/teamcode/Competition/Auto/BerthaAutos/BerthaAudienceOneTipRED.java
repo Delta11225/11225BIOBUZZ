@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Competition.Auto;
+package org.firstinspires.ftc.teamcode.Competition.Auto.BerthaAutos;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.ivy.Scheduler.schedule;
