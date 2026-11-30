@@ -1,9 +1,10 @@
-package org.firstinspires.ftc.teamcode.Competition.Auto;
+package org.firstinspires.ftc.teamcode.Competition.Auto.CustomBotAutos;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -26,8 +27,8 @@ import org.firstinspires.ftc.teamcode.pedro.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Launcher;
 
 
-@Autonomous(preselectTeleOp = "BerthaTeleOpOneDriver_LL_RED")
-public class BerthaAudienceTwoSideRED extends OpMode {
+@Autonomous(preselectTeleOp = "BerthaTeleOpOneDriver")
+public class CustomSoloTwoTip extends OpMode {
     private Follower follower;
     private Intake intake;
     private Launcher launcher;
@@ -43,17 +44,21 @@ public class BerthaAudienceTwoSideRED extends OpMode {
         private final Pose jiggleFlower1Pose = p.of(26, 45, 180);
         private final Pose CP1 = p.of(40, 72, 120);
         private final Pose oppositelaunchPose = p.of(34, 125, 120);
-        private final Pose parkPose = p.of(15, 90, 0);
+        private final Pose CP2 = p.of(33, 103,90);
+        private final Pose preFlower2Pose = p.of(48, 120, 90);
+        private final Pose intakeFlower2Pose = p.of(48, 123, 90);
+        private final Pose backOutOfFlower2Pose = p.of(48, 115, 90);
+        private final Pose jiggleFlower2Pose = p.of(48, 119, 90);
+        private final Pose parkPose = p.of(8, 95, 0);
         private final Pose CP3 = p.of(37, 14, 0);
 
     ////////////////////////PATHS////////////////////////
-
     private Path toFlower1(){
         Path toGiveSpace = Paths.line(startPose, giveSpacePose).constant(startPose);
         Path toPreFLower1 = Paths.line(giveSpacePose, preFlower1Pose).linear(giveSpacePose, preFlower1Pose);
         return Paths.path(toGiveSpace, toPreFLower1)
                 .with(
-                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                    Constants.foresightConfig.maxPathSpeed.at(1.0)
                 );
     }
     private Path toIntakeFlower1(){
@@ -83,6 +88,38 @@ public class BerthaAudienceTwoSideRED extends OpMode {
                         Constants.foresightConfig.maxPathSpeed.at(1.0)
                 );
     }
+    private Path toFlower2(){
+        return curve(oppositelaunchPose, CP2, preFlower2Pose).linear(oppositelaunchPose, preFlower2Pose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                );
+    }
+    private Path toIntakeFlower2(){
+        return line(preFlower2Pose, intakeFlower2Pose).constant(preFlower2Pose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.45)
+                );
+    }
+    private Path toBackOutOfFlower2(){
+        return line(intakeFlower2Pose, backOutOfFlower2Pose).constant(intakeFlower2Pose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                );
+    }
+    private Path jiggleFlower2(){
+        Path jiggleForward2 = Paths.line(backOutOfFlower2Pose, jiggleFlower2Pose).constant(backOutOfFlower2Pose);
+        Path jiggleBackward2 = Paths.line(jiggleFlower2Pose, backOutOfFlower2Pose).constant(backOutOfFlower2Pose);
+        return Paths.path(jiggleForward2, jiggleBackward2)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                );
+    }
+    private Path toThirdLaunch(){
+        return line(backOutOfFlower2Pose, oppositelaunchPose).linear(backOutOfFlower2Pose, oppositelaunchPose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                );
+    }
     private Path toPark(){
         return curve(oppositelaunchPose, CP3, parkPose).linear(oppositelaunchPose, parkPose)
                 .with(
@@ -94,16 +131,19 @@ public class BerthaAudienceTwoSideRED extends OpMode {
     private Command goToFlower1(){
         return parallel(
             follow(follower, toFlower1()),
-            flowerArm.flowerArmDown()
+            sequential(
+                waitUntil(()-> follower.pathIndex() >= 1),
+                flowerArm.flowerArmDown()
+            )
         );
     }
     private Command intakeFlower1(){
         return parallel(
             race(
                 follow(follower, toIntakeFlower1()),
-                waitMs(3000)
+                waitMs(2000)
             ),
-            intake.intakeSeconds(1.75)
+            intake.intakeSeconds(2)
         );
     }
     private Command backOutOfFlower1(){
@@ -111,7 +151,7 @@ public class BerthaAudienceTwoSideRED extends OpMode {
             follow(follower, toBackOutOfFlower1()),
                 parallel(
                     follow(follower, jiggleFlower1()),
-                    intake.intakeSeconds(1)
+                    intake.intakeSeconds(2)
                 ),
             flowerArm.flowerArmUp()
         );
@@ -122,12 +162,44 @@ public class BerthaAudienceTwoSideRED extends OpMode {
             launcher.launchSeconds(3, 2470)
         );
     }
-
+    private Command goToFlower2(){
+        return parallel(
+            follow(follower, toFlower2()),
+            flowerArm.flowerArmDown()
+        );
+    }
+    private Command intakeFlower2(){
+        return parallel(
+            race(
+                follow(follower, toIntakeFlower2()),
+                waitMs(2000)
+            ),
+            intake.intakeSeconds(2)
+        );
+    }
+    private Command backOutOfFlower2(){
+        return sequential(
+            follow(follower, toBackOutOfFlower2()),
+                parallel(
+                    follow(follower, jiggleFlower2()),
+                    intake.intakeSeconds(2)
+                ),
+            flowerArm.flowerArmUp()
+        );
+    }
+    private Command thirdLaunch(){
+        return sequential(
+            follow(follower, toThirdLaunch()),
+            launcher.launchSeconds(3, 2470)
+        );
+    }
     private Command park(){
         return sequential(
             follow(follower, toPark())
         );
     }
+
+
     private Command autoRoutine(){
         return sequential(
             launcher.launchSeconds(3, 2450),
@@ -135,12 +207,15 @@ public class BerthaAudienceTwoSideRED extends OpMode {
             intakeFlower1(),
             backOutOfFlower1(),
             goToOppositeSideAndLaunch(),
+            goToFlower2(),
+            intakeFlower2(),
+            backOutOfFlower2(),
+            thirdLaunch(),
             park()
         );
     }
 
     ////////////////////////RUN METHODS////////////////////////
-
     @Override
     public void init(){
         Scheduler.reset();
