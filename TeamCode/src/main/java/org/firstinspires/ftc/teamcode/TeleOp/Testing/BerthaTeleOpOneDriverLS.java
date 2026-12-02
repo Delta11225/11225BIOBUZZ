@@ -10,9 +10,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.TeleOp.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaIntakeSMV2;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaLauncherSMPIDF;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaWindmillSM;
+import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaIntakeSMV2;
+import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaLauncherSMPIDF;
+import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaWindmillSM;
 
 @TeleOp
 public class BerthaTeleOpOneDriverLS extends OpMode {

@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class FlowerArm {
     private final Servo flowerArm;
-    double FLOWER_ARM_UP = 0.6;
-    double FLOWER_ARM_DOWN = 0.042;
+    double FLOWER_ARM_UP = 0.83;
+    double FLOWER_ARM_DOWN = 0.05;
 
     public FlowerArm(HardwareMap hardwareMap){
         flowerArm = hardwareMap.get(Servo.class, "flower_arm");

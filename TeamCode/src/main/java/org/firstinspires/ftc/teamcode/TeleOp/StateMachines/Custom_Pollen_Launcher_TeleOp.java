@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode.TeleOp.StateMachines;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBPollenLauncherSM;
+
 @TeleOp
 public class Custom_Pollen_Launcher_TeleOp extends OpMode {
-    private final Custom_Pollen_Launcher_SM_JN launcher = new Custom_Pollen_Launcher_SM_JN();
+    private final CBPollenLauncherSM launcher = new CBPollenLauncherSM();
 
     @Override
     public void init() {
@@ -21,7 +23,7 @@ public class Custom_Pollen_Launcher_TeleOp extends OpMode {
             launcher.launchPressed();
         }
 
-        launcher.update(Custom_Pollen_Launcher_SM_JN.POLLEN_TARGET_RPM);
+        launcher.update(CBPollenLauncherSM.POLLEN_TARGET_RPM);
 
         telemetry.addData("State", launcher.getLaunchState());
         telemetry.addData("RPM", launcher.getRPM());

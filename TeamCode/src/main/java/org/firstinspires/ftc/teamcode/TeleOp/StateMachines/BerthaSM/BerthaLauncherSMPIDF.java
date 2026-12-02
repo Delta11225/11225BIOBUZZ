@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.TeleOp.StateMachines;
+package org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;

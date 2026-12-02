@@ -16,9 +16,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.TeleOp.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaIntakeSMV2;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaLauncherSMPIDF;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaWindmillSM;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "Bertha Pedro Drive Test and Auto Drive", group = "Bertha")
