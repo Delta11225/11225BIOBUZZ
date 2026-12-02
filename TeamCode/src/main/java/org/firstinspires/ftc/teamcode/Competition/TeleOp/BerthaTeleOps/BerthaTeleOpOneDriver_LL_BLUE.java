@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Competition.TeleOp.BerthaTeleOps;
 
+import com.pedropathing.follower.Follower;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -12,9 +13,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.TeleOp.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaIntakeSMV2;
 import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaLauncherSMPIDF;
 import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaWindmillSM;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
 public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
@@ -23,6 +26,8 @@ public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
     public DcMotor frontLeft = null;
     public DcMotor frontRight = null;
     public Servo flowerArm = null;
+
+    private Follower follower;
 
     private final BerthaIntakeSMV2 intake = new BerthaIntakeSMV2();
     private final BerthaWindmillSM windmill = new BerthaWindmillSM();
@@ -89,7 +94,7 @@ public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
 
     @Override
     public void init() {
-
+        follower = Constants.create(hardwareMap);
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
 
@@ -191,6 +196,9 @@ public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
 
     @Override
     public void start() {
+        follower.setHeading(OpModeStorage.autonomousEndHeading);
+        follower.update();
+
         boolean switched = limelight.pipelineSwitch(PIPELINE);
 
         telemetry.addData("Pipeline switch accepted", switched);
@@ -205,7 +213,7 @@ public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
         limelight.start();
         limelight.updatePythonInputs(new double[]{ALLIANCE, CAMERA_PITCH_DEG});
 
-        currentAngle = 0;
+        currentAngle = OpModeStorage.autonomousEndHeading;
         runtime.reset();
         odo.resetPosAndIMU();
     }
@@ -285,6 +293,7 @@ public class BerthaTeleOpOneDriver_LL_BLUE extends OpMode {
         telemetry.addData("Range to Cluster", "%.2f inches", range);
 
         telemetry.update();
+        follower.update();
     }
 
     /////////////////////////move sequence//////////////////////////

@@ -68,7 +68,7 @@ public class BerthaTeleOpPedroDrive extends OpMode {
         //check whether auto saved a position
         if (OpModeStorage.autoPoseSaved == true){
             //Starting pose of teleop = ending pose of auto
-            follower.setPose(OpModeStorage.autonomousEndPose);
+            OpModeStorage.autonomousEndHeading = follower.pose().heading();
 
             telemetry.addLine("Using Auto Ending Position");
         }
