@@ -8,17 +8,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaIntakeSMV2;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaLauncherSMPIDF;
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaWindmillSM;
 
 @TeleOp
-public class CMTeleOpDriveOnly extends OpMode {
+public class CBTeleOpTesting extends OpMode {
 
     public DcMotor rearLeft = null;
     public DcMotor rearRight = null;
     public DcMotor frontLeft = null;
     public DcMotor frontRight = null;
+    public DcMotor intake;
 
 
 
@@ -112,6 +110,9 @@ public class CMTeleOpDriveOnly extends OpMode {
         rearRight = hardwareMap.dcMotor.get("rr");
         rearRight.setDirection(DcMotor.Direction.FORWARD);
 
+        intake = hardwareMap.get(DcMotor.class,"intake");
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         rearRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rearLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -159,9 +160,9 @@ public class CMTeleOpDriveOnly extends OpMode {
         double theta = Math.toRadians(currentAngle);
 
         //Orientation set for robot facing away from driver
-        forward = -gamepad1.left_stick_y; //left joystick up
-        right = gamepad1.left_stick_x * 1.1; //left joystick right, adjusting for strafe
-        clockwise = gamepad1.right_stick_x; //right joystick right (up on FTC Dashboard)
+        forward = gamepad1.left_stick_y; //left joystick up
+        right = -gamepad1.left_stick_x * 1.1; //left joystick right, adjusting for strafe
+        clockwise = -gamepad1.right_stick_x; //right joystick right (up on FTC Dashboard)
 
         temp = (forward * Math.cos(theta) - right * Math.sin(theta));
         side = (forward * Math.sin(theta) + right * Math.cos(theta));
@@ -183,9 +184,9 @@ public class CMTeleOpDriveOnly extends OpMode {
 
         //add speed control here
 
-        if (gamepad1.left_bumper) {
+        if (gamepad1.dpad_down) {
             powerMultiplier = .8;//FAST MODE
-        } else if (gamepad1.right_bumper) {
+        } else if (gamepad1.dpad_up) {
             powerMultiplier = .5; //SLOW MODE
         } else {
             powerMultiplier = 1; //NORMAL MODE
@@ -194,6 +195,15 @@ public class CMTeleOpDriveOnly extends OpMode {
 
     }/////end of move////////
     public void peripheral() {
+        if(gamepad1.right_bumper){
+            intake.setPower(1);
+        }
+        else if(gamepad1.left_bumper){
+            intake.setPower(-1);
+        }
+        else{
+            intake.setPower(0);
+        }
 
 
 
