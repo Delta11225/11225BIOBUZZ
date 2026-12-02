@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.CustomBot;
+package org.firstinspires.ftc.teamcode.CustomBot.StateMachines;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-public class Custom_Nectar_Launcher_SM_JN {
+public class CBNectarLauncherSM {
     //- - - 1. define all possible states - - -
     public enum LauncherState {
         IDLE,

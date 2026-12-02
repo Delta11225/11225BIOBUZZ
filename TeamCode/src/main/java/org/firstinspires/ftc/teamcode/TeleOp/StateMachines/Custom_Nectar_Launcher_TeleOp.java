@@ -3,11 +3,11 @@ package org.firstinspires.ftc.teamcode.TeleOp.StateMachines;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.CustomBot.Custom_Nectar_Launcher_SM_JN;
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBNectarLauncherSM;
 
 @TeleOp
 public class Custom_Nectar_Launcher_TeleOp extends OpMode {
-    private final Custom_Nectar_Launcher_SM_JN launcher = new Custom_Nectar_Launcher_SM_JN();
+    private final CBNectarLauncherSM launcher = new CBNectarLauncherSM();
 
     @Override
     public void init() {
@@ -23,7 +23,7 @@ public class Custom_Nectar_Launcher_TeleOp extends OpMode {
             launcher.launchPressed();
         }
 
-        launcher.update(Custom_Nectar_Launcher_SM_JN.NECTAR_TARGET_RPM);
+        launcher.update(CBNectarLauncherSM.NECTAR_TARGET_RPM);
 
         telemetry.addData("State", launcher.getLaunchState());
         telemetry.addData("RPM", launcher.getRPM());
