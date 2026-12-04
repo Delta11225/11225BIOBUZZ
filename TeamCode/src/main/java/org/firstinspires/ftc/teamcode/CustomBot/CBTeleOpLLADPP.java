@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.CustomBot;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -14,6 +17,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBFlowerBarSM;
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBIntakeSM;
 import org.firstinspires.ftc.teamcode.TeleOp.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaIntakeSMV2;
@@ -27,39 +32,26 @@ public class CBTeleOpLLADPP extends OpMode {
     public DcMotor rearRight = null;
     public DcMotor frontLeft = null;
     public DcMotor frontRight = null;
-    public Servo flowerArm = null;
 
-    private final BerthaIntakeSMV2 intake = new BerthaIntakeSMV2();//integrating State Machines into TeleOp
-    private final BerthaWindmillSM windmill = new BerthaWindmillSM();
-    private final BerthaLauncherSMPIDF launcher = new BerthaLauncherSMPIDF();
+////////////////////////INTEGRATING STATE MACHINES INTO TELEOP/////////////////////////////////////
+    private final CBIntakeSM intake = new CBIntakeSM();
+    private final CBFlowerBarSM flowerBar = new CBFlowerBarSM();
 
+/////////////////////////////////////////////////////////////////////////////////////////////////////
     GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
 
 
     private ElapsedTime runtime = new ElapsedTime();
-
-    double frontLeftV;
-    double rearLeftV;
-    double frontRightV;
-    double rearRightV;
-
     double forward;
     double right;
     double clockwise;
 
     double powerMultiplier = 0.7;
-    double PowerMultiplierAD = 1.0;
-
-    double denominator;
-    double temp;
-    double side;
+    double powerMultiplierAD = 1.0;
 
     double currentAngle;
 
     double baselauncherRPM = 0;
-
-    double FLOWER_ARM_UP = 0.6;
-    double FLOWER_ARM_DOWN = 0.042;
     boolean prevY = false;
     boolean flowerArmUp = true;
     private Limelight3A limelight;
@@ -74,6 +66,10 @@ public class CBTeleOpLLADPP extends OpMode {
     private static final int ELEVATION = 5;
     private static final int STICKER_PITCH = 6;
     private static final int ROLL = 7;
+    //////////////////////////////////////AutoDrivePedroPathing/////////////////////////////////////
+    private static final double Stick_cancel = 0.3; //for cancelling the autodrive
+    private boolean autoDriving = false;
+    private boolean prevA = false;
 
     private Follower follower; //forPedroPathing
 
@@ -98,13 +94,13 @@ public class CBTeleOpLLADPP extends OpMode {
     /////////////////////////////////AUTO DRIVE+ PEDRO PATHING SET UP////////////////////////////////////
     private final PoseFactory p = PoseFactory.degrees();
         private final Pose Launch_Spot_A = p.of(55, 8, 270);
-    private static final double Stick_cancel = 0.3; //for cancelling the autodrive
-    private boolean autoDriving = false;
-    private boolean prevA = false;
+    //public static final double Stick_cancel = 0.3; //for cancelling the autodrive
+    //private boolean autoDriving = false;
+    //private boolean prevA = false;
 
     @Override
     public void init() {
-
+        follower=Constants.create(hardwareMap);
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
 
@@ -138,7 +134,7 @@ public class CBTeleOpLLADPP extends OpMode {
 
         /*
         Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
-        The IMU will automatically calibrate when first powered on, but recalibrating before running
+        The IMU will matically calibrate when first powered on, but recalibrating before running
         the robot is a good idea to ensure that the calibration is "good".
         resetPosAndIMU will reset the position to 0,0,0 and also recalibrate the IMU.
         This is recommended before you run your autonomous, as a bad initial calibration can cause
@@ -196,11 +192,7 @@ public class CBTeleOpLLADPP extends OpMode {
         rearRight.setPower(0);
 
         intake.init(hardwareMap);
-        windmill.init(hardwareMap);
-        launcher.init(hardwareMap);
-
-        flowerArm = hardwareMap.servo.get("flower_arm");
-        flowerArm.setPosition(FLOWER_ARM_UP);
+        flowerBar.init(hardwareMap);
 
     }
     @Override
@@ -210,6 +202,9 @@ public class CBTeleOpLLADPP extends OpMode {
 
     @Override
     public void start() {
+        follower.setHeading(OpModeStorage.autonomousEndHeading);
+        follower.update();
+
         boolean switched = limelight.pipelineSwitch(PIPELINE);
 
         telemetry.addData("Pipeline switch accepted", switched);
@@ -230,19 +225,8 @@ public class CBTeleOpLLADPP extends OpMode {
 
       //////////////////////////////GETTING/STORING ENDPOSE TO GET HEADING AND POSITION ON THE FIELD////////////////
 
-        if (OpModeStorage.autoPoseSaved == true){
-            //Starting pose of teleop = ending pose of auto
-            follower.setPose(OpModeStorage.autonomousEndPose);
-
-            telemetry.addLine("Using Auto Ending Position");
-        }
-        else{
-            //if no auto position was saved, start at field origin (audience left corner)
-            follower.setPose(new Pose(0,0,0));
-
-            telemetry.addLine("No Auto position found. Starting at 0,0,0");
-        }
         telemetry.update();
+        currentAngle = OpModeStorage.autonomousEndHeading;
     }
 
     @Override
@@ -320,6 +304,7 @@ public class CBTeleOpLLADPP extends OpMode {
         telemetry.addData("Range to Cluster", "%.2f inches", range);
 
         telemetry.update();
+        follower.update();
     }
 
     /////////////////////////move sequence//////////////////////////
@@ -344,108 +329,116 @@ public class CBTeleOpLLADPP extends OpMode {
             telemetry.addData("Horizontal Offset (Yaw)", openingBearing);
 
             double kP_turn = 0.025; //what rate ur turning
-            clockwise = clamp(-kP_turn*openingBearing, -0.725,0.725);
+            clockwise = clamp(-kP_turn * openingBearing, -0.725, 0.725);
 
-        }
-        else{
+        } else {
             //manual rotation contol (a button NOT pressed OR no april tag detected)
             clockwise = gamepad1.right_stick_x;
         }
 
+        /////////////////AutoDrive/////////////////////////////////////////////
+        boolean dpadPressed = gamepad1.a && !prevA;
+        prevA = gamepad1.dpad_right;
 
-        temp = (forward * Math.cos(theta) - right * Math.sin(theta));
-        side = (forward * Math.sin(theta) + right * Math.cos(theta));
+        boolean sticksMoved = Math.abs(gamepad1.left_stick_x) > Stick_cancel || Math.abs(gamepad1.right_stick_x) > Stick_cancel || Math.abs(gamepad1.left_stick_y) > Stick_cancel;
 
-        forward = temp;
-        right = side;
-
-        denominator = Math.max(Math.abs(forward) + Math.abs(right) + Math.abs(clockwise), 1);
-        frontLeftV = (forward + right + clockwise) / denominator;
-        rearLeftV = (forward - right + clockwise) / denominator;
-        rearRightV = (forward + right - clockwise) / denominator;
-        frontRightV = (forward - right - clockwise) / denominator;
-
-        // Handle speed control
-        frontLeft.setPower(frontLeftV * powerMultiplier);
-        frontRight.setPower(frontRightV * powerMultiplier);
-        rearLeft.setPower(rearLeftV * powerMultiplier);
-        rearRight.setPower(rearRightV * powerMultiplier);
-
-        //add speed control here
-
-        if (gamepad1.circle) {
-            powerMultiplier = .8;//FAST MODE
-        } else if (gamepad1.cross) {
-            powerMultiplier = .3; //SLOW MODE
-        } else {
-            powerMultiplier = 1; //NORMAL MODE
+        if (dpadPressed) {
+            Pose here = follower.pose();
+            follower.follow(Paths.line(here, Launch_Spot_A).linear(here, Launch_Spot_A));
+            autoDriving = true;
+        }
+        // 2. Cancel auto-drive if sticks move OR if the path finishes
+        if (autoDriving && (sticksMoved || !follower.isBusy())) {
+            autoDriving = false;
         }
 
+        if (autoDriving && sticksMoved) {
+            autoDriving = false;
+        }
+        //Handling Power Multipliers - Speed Modes
+        if (!autoDriving) {
+            if (gamepad1.left_bumper) {//fast mode
+                powerMultiplierAD = 1.0;
+            } else if (gamepad1.right_bumper) {//slow mode
+                powerMultiplierAD = 0.4;
+            } else {
+                powerMultiplierAD = 0.8;//normal  q
+            }
 
-    }/////end of move////////
+            double forward = -gamepad1.left_stick_y;
+            double lateral = -gamepad1.left_stick_x * 1.1; //1.1 multiplier on lateral movement for strafe adjustment
+            double turn = -gamepad1.right_stick_x;
+
+
+            //Applying speed multipliers
+            forward *= powerMultiplierAD;
+            lateral *= powerMultiplierAD;
+            turn *= powerMultiplierAD;
+
+            //add speed control here
+
+            if (gamepad1.circle) {
+                powerMultiplier = .8;//FAST MODE
+            } else if (gamepad1.cross) {
+                powerMultiplier = .3; //SLOW MODE
+            } else {
+                powerMultiplier = 1; //NORMAL MODE
+            }
+            DrivePowers powers = ManualDrive.fieldCentric(
+                    forward,
+                    lateral,
+                    turn,
+                    follower.pose().heading()
+            );
+            // Send Drive Commands to Pedro. Pedro calculates the appropriate drivetrain output
+            // This tells Pedro what we want the robot to do.It does not directly set individual motor powers.
+            follower.manual(powers);
+        }
+    }
+        /////end of move////////
     public void peripheral() {
         boolean launcherRPM = gamepad1.x;
 
         /////////INTAKE LOGIC//////////
         if(gamepad1.right_bumper) {
-            intake.setState(BerthaIntakeSMV2.MotorState.INTAKE);
-            launcher.setLauncherState(BerthaLauncherSMPIDF.LauncherState.IDLE);
-            windmill.setState(BerthaWindmillSM.windmillState.IDLE);
+            intake.setState(CBIntakeSM.MotorState.INTAKE);
         }
         else if(gamepad1.left_bumper){
-            intake.setState(BerthaIntakeSMV2.MotorState.OUTTAKE);
-            launcher.setLauncherState(BerthaLauncherSMPIDF.LauncherState.IDLE);
-            windmill.setState(BerthaWindmillSM.windmillState.IDLE);
+            intake.setState(CBIntakeSM.MotorState.OUTTAKE);
         }
         else{
-            intake.setState(BerthaIntakeSMV2.MotorState.IDLE);
+            intake.setState(CBIntakeSM.MotorState.IDLE);
         }
 
         ///////////LAUNCHER LOGIC//////////
         if(launcherRPM){
             baselauncherRPM = 2450;
-            launcher.setLauncherState(BerthaLauncherSMPIDF.LauncherState.REVVING_UP);
-
-        }
-
-        //////////WINDMILL LOGIC/////////
-        if(gamepad1.right_trigger_pressed && launcher.getLaunchState() == BerthaLauncherSMPIDF.LauncherState.READY_TO_LAUNCH){
-            windmill.setState(BerthaWindmillSM.windmillState.FORWARD);
-        }
-        else if (gamepad1.dpad_down){
-            windmill.setState(BerthaWindmillSM.windmillState.BACKWARDS);
-        }
-        else{
-            windmill.setState(BerthaWindmillSM.windmillState.IDLE);
+            //launcher.setLauncherState(BerthaLauncherSMPIDF.LauncherState.REVVING_UP);
 
         }
 
         /////////FLOWER ARM LOGIC/////////
-        boolean yPressed = gamepad1.y;
+        boolean yPressed = gamepad2.y;
 
         if(yPressed && !prevY){
             flowerArmUp = !flowerArmUp;
         }
         if(flowerArmUp){
-            flowerArm.setPosition(FLOWER_ARM_UP);
+            flowerBar.setState(CBFlowerBarSM.MotorState.UP);
         }
-        else if(launcher.getLaunchState() != BerthaLauncherSMPIDF.LauncherState.READY_TO_LAUNCH){
-            flowerArm.setPosition(FLOWER_ARM_DOWN);
-            intake.setState(BerthaIntakeSMV2.MotorState.INTAKE);
-        }
+        //else if(launcher.getLaunchState() != BerthaLauncherSMPIDF.LauncherState.READY_TO_LAUNCH){
+            //flowerBar.setState(CBFlowerBarSM.MotorState.DOWN);
+            //intake.setState(CBIntakeSM.MotorState.INTAKE);
+        //}
         //sets prevY to current Y to reset toggle
         prevY=yPressed;
 
 
         intake.update();
-        windmill.update();
-        launcher.update(baselauncherRPM);
     }/////end of peripheral move////////
 
     public void stop(){
         intake.stop();
-        launcher.stop();
-        windmill.stop();
         limelight.stop();
     }
     //Helper clamp method for rotation correction

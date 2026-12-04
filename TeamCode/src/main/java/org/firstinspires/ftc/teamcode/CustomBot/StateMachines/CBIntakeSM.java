@@ -14,7 +14,7 @@ public class CBIntakeSM {
     private DcMotor intakeMotor;
     private final double intakePower = 1.0;
     private final double outtakePower = -1.0;
-    private BerthaIntakeSM.MotorState currentState = BerthaIntakeSM.MotorState.IDLE;
+    private CBIntakeSM.MotorState currentState = CBIntakeSM.MotorState.IDLE;
     public void init(HardwareMap hardwareMap){
         intakeMotor = hardwareMap.get(DcMotor.class,"intake");
 
@@ -23,15 +23,15 @@ public class CBIntakeSM {
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
-    public BerthaIntakeSM.MotorState getState(){return currentState;}
+    public CBIntakeSM.MotorState getState(){return currentState;}
 
-    public void setState(BerthaIntakeSM.MotorState newState){currentState=newState;}
+    public void setState(CBIntakeSM.MotorState newState){currentState=newState;}
 
     public void stop(){
 
         intakeMotor.setPower(0);
 
-        currentState= BerthaIntakeSM.MotorState.IDLE;
+        currentState= CBIntakeSM.MotorState.IDLE;
     }
 
     public void update(){
