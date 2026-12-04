@@ -10,6 +10,7 @@ public class BallCounter extends OpMode {
     private DistanceSensor distanceSensor;
     int ballCount = 0;
     boolean ballDetectionNow;
+    boolean ballDetectionLastLoop = false;
     @Override
     public void init(){
         distanceSensor = hardwareMap.get(DistanceSensor.class, "distance_sensor");
@@ -19,20 +20,32 @@ public class BallCounter extends OpMode {
     public void loop(){
         double distanceCm = distanceSensor.getDistance(DistanceUnit.CM);
 
-        if (distanceCm < 6.0) {
+        //turning the double from the distance sensor into a boolean
+        if (distanceCm < 4.0) {
             ballDetectionNow = true;
         }
-        if (distanceCm >= 6.0) {
+        else if (distanceCm >= 4.0) {
             ballDetectionNow = false;
         }
 
-        telemetry.addData("Ball Count", ballCount);
-        //nested addData rounds distance to the 2nd decimal point and then gives it to the outer method to display the units of measurement (cm)
-        telemetry.addData("Distance (cm)", String.format("%.2f", distanceCm));
-
-        if (distanceCm < 6.0){
-            telemetry.addData("Alert","Object detected within 6 cm!");
+        //Increasing the ball count only time the ball count is true
+        //Only counts once when ball count is true
+        if (ballDetectionNow == true && ballDetectionLastLoop == false){
             ballCount += 1;
+        }
+        ballDetectionLastLoop = ballDetectionNow;
+
+        if (distanceCm < 4.0){
+            telemetry.addData("Alert","Object detected within 4 cm!");
+
+
+
+
+            telemetry.addData("Ball Count", ballCount);
+            //nested addData rounds distance to the 2nd decimal point and then gives it to the outer method to display the units of measurement (cm)
+            telemetry.addData("Distance (cm)", String.format("%.2f", distanceCm));
+            telemetry.addData("Ball detected", ballDetectionNow);
+
 
         }
     }
