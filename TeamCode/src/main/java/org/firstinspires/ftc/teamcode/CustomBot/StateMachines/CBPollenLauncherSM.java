@@ -21,8 +21,8 @@ public class CBPollenLauncherSM {
     private Servo gate = null;
     private final ElapsedTime launchTimer = new ElapsedTime();
 
-    public static final double F = 25.10;
-    public static final double P = 173.02;
+    public static final double F = 15.45;
+    public static final double P = 100;
     public static final double D = 0.03;
 
     // - - - 3. Constants - - -
@@ -30,9 +30,9 @@ public class CBPollenLauncherSM {
     public static final double TICKS_PER_MOTOR_REV = 28;
     public static final double LAUNCH_TIME_MS = 2500;
     public static final double RPM_TOLERANCE = 60;
-    public static final double POLLEN_TARGET_RPM = 2190;
-    public static final double GATE_CLOSED = 0.455;
-    public static final double GATE_OPEN = 0.0;
+    public static final double POLLEN_TARGET_RPM = 2280;
+    public static final double GATE_CLOSED = 0;
+    public static final double GATE_OPEN = 0.07;
 
     // - - - 4. State Variables - - -
     private LauncherState launcherState = LauncherState.IDLE;
@@ -40,8 +40,8 @@ public class CBPollenLauncherSM {
     // - - - 5. Initialization - - -
 
         public void init (HardwareMap hardwareMap) {
-            launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-            gate = hardwareMap.get(Servo.class, "gate");
+            launcher = hardwareMap.get(DcMotorEx.class, "PollenLauncher");
+            gate = hardwareMap.get(Servo.class, "PollenGate");
 
             launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 

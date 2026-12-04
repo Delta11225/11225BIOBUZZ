@@ -24,8 +24,8 @@ public class CBNectarLauncherSM {
     private Servo gate = null;
     private final ElapsedTime launchTimer = new ElapsedTime();
 
-    public static final double HIVE_F = 12.751;
-    public static final double HIVE_P = 170;
+    public static final double HIVE_F = 13.6741;
+    public static final double HIVE_P = 150;
     public static final double HIVE_D = 0.03;
     public static final double FLOWER_F = 0;
     public static final double FLOWER_P = 0;
@@ -36,11 +36,11 @@ public class CBNectarLauncherSM {
     public static final double TICKS_PER_MOTOR_REV = 28;
     public static final double LAUNCH_TIME_MS = 2500;
     public static final double HIVE_RPM_TOLERANCE = 60;
-    public static final double HIVE_NECTAR_TARGET_RPM = 2275;
+    public static final double HIVE_NECTAR_TARGET_RPM = 2400;
     public static final double FLOWER_LAUNCH_TARGET_RPM = 1000;
     public static final double FLOWER_RPM_TOLERANCE = 50;
-    public static final double GATE_CLOSED = 0.455;
-    public static final double GATE_OPEN = 0.0;
+    public static final double GATE_CLOSED = 0;
+    public static final double GATE_OPEN = 0.09;
 
     // - - - 4. State Variables - - -
     private LauncherState launcherState = LauncherState.IDLE;
@@ -48,8 +48,8 @@ public class CBNectarLauncherSM {
     // - - - 5. Initialization - - -
 
     public void init(HardwareMap hardwareMap) {
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        gate = hardwareMap.get(Servo.class, "gate");
+        launcher = hardwareMap.get(DcMotorEx.class, "NectarLauncher");
+        gate = hardwareMap.get(Servo.class, "NectarGate");
         PIDFCoefficients HIVE_PIDF = new PIDFCoefficients(
                 HIVE_P,
                 0,
