@@ -19,6 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBFlowerBarSM;
 import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBIntakeSM;
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBNectarLauncherSM;
+import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBPollenLauncherSM;
 import org.firstinspires.ftc.teamcode.TeleOp.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaIntakeSMV2;
@@ -36,6 +38,8 @@ public class CBTeleOpLLADPP extends OpMode {
 ////////////////////////INTEGRATING STATE MACHINES INTO TELEOP/////////////////////////////////////
     private final CBIntakeSM intake = new CBIntakeSM();
     private final CBFlowerBarSM flowerBar = new CBFlowerBarSM();
+    private final CBNectarLauncherSM nectarLauncher = new CBNectarLauncherSM();
+    private final CBPollenLauncherSM pollenLauncher = new CBPollenLauncherSM();
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
     GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
@@ -166,6 +170,10 @@ public class CBTeleOpLLADPP extends OpMode {
         telemetry.update();
 
         //robot = new HardwareITD(hardwareMap);
+
+        nectarLauncher.init(hardwareMap);
+        pollenLauncher.init(hardwareMap);
+
         rearLeft = hardwareMap.dcMotor.get("lr");
         rearLeft.setDirection(DcMotor.Direction.REVERSE);
 
@@ -290,6 +298,27 @@ public class CBTeleOpLLADPP extends OpMode {
             telemetry.addLine("No output");
         }
 
+        if (gamepad2.xWasPressed()) {
+            nectarLauncher.HiveRevPressed();
+        }
+        if (gamepad2.leftTriggerWasPressed()) {
+            nectarLauncher.HiveLaunchPressed();
+        }
+        if (gamepad2.aWasPressed()) {
+            nectarLauncher.FlowerRevPressed();
+        }
+        if (gamepad2.leftTriggerWasPressed())
+            nectarLauncher.FlowerLaunchPressed();
+
+        if (gamepad2.xWasPressed()) {
+            pollenLauncher.revPressed();
+        }
+        if (gamepad2.rightTriggerWasPressed()) {
+            pollenLauncher.launchPressed();
+        }
+
+        nectarLauncher.update();
+
 
 
         ////////////////////////////////// TELEMETRY //////////////////////////////////////
@@ -302,6 +331,10 @@ public class CBTeleOpLLADPP extends OpMode {
         telemetry.addData("HIVE Opening Bearing", "%.2f degrees", openingBearing);
 
         telemetry.addData("Range to Cluster", "%.2f inches", range);
+        telemetry.addData("Nectar Launcher State", nectarLauncher.getLaunchState());
+        telemetry.addData("Nectar Launcher RPM", nectarLauncher.getRPM());
+        telemetry.addData("Pollen Launcher State", pollenLauncher.getLaunchState());
+        telemetry.addData("Pollen Launcher RPM", pollenLauncher.getRPM());
 
         telemetry.update();
         follower.update();
