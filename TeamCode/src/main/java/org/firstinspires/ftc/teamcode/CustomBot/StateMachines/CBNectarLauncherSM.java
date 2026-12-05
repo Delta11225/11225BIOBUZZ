@@ -20,12 +20,12 @@ public class CBNectarLauncherSM {
     }
 
     // - - - 2. Hardware/Values - - -
-    private DcMotorEx launcher;
-    private Servo gate = null;
+    private DcMotorEx nectarLauncher;
+    private Servo nectarGate = null;
     private final ElapsedTime launchTimer = new ElapsedTime();
 
     public static final double HIVE_F = 13.6741;
-    public static final double HIVE_P = 150;
+    public static final double HIVE_P = 160;
     public static final double HIVE_D = 0.03;
     public static final double FLOWER_F = 0;
     public static final double FLOWER_P = 0;
@@ -43,21 +43,21 @@ public class CBNectarLauncherSM {
     public static final double GATE_OPEN = 0.09;
 
     // - - - 4. State Variables - - -
-    private LauncherState launcherState = LauncherState.IDLE;
+    private LauncherState nectarLauncherState = LauncherState.IDLE;
 
     // - - - 5. Initialization - - -
 
     public void init(HardwareMap hardwareMap) {
-        launcher = hardwareMap.get(DcMotorEx.class, "NectarLauncher");
-        gate = hardwareMap.get(Servo.class, "NectarGate");
+        nectarLauncher = hardwareMap.get(DcMotorEx.class, "nectarLauncher");
+        nectarGate = hardwareMap.get(Servo.class, "nectarGate");
         PIDFCoefficients HIVE_PIDF = new PIDFCoefficients(
                 HIVE_P,
                 0,
                 HIVE_D,
                 HIVE_F
         );
-        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
-        launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
+        nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
 
         PIDFCoefficients FLOWER_PIDF = new PIDFCoefficients(
@@ -67,55 +67,73 @@ public class CBNectarLauncherSM {
                 FLOWER_F
         );
 
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        nectarLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        nectarGate.setPosition(GATE_CLOSED);
     }
 
     // - - - 6. Getter and button methods for state - - -
     public LauncherState getLaunchState() {
-        return launcherState;
+        return nectarLauncherState;
     }
 
     public double getRPM() {
 
-        return launcher.getVelocity() * 60 / TICKS_PER_MOTOR_REV;
+        return nectarLauncher.getVelocity() * 60 / TICKS_PER_MOTOR_REV;
     }
 
     public void HiveRevPressed() {
-        if (launcherState == LauncherState.IDLE) {
-            launcherState = LauncherState.HIVE_REVVING_UP;
-        } else if (launcherState == LauncherState.HIVE_REVVING_UP || launcherState == LauncherState.HIVE_READY_TO_LAUNCH) {
-            launcherState = LauncherState.IDLE;
+        if (nectarLauncherState == LauncherState.IDLE) {
+            nectarLauncherState = LauncherState.HIVE_REVVING_UP;
+        } else if (nectarLauncherState == LauncherState.HIVE_REVVING_UP || nectarLauncherState == LauncherState.HIVE_READY_TO_LAUNCH) {
+            nectarLauncherState = LauncherState.IDLE;
         }
     }
 
     public void HiveLaunchPressed() {
-        if (launcherState == LauncherState.HIVE_READY_TO_LAUNCH) {
+        if (nectarLauncherState == LauncherState.HIVE_READY_TO_LAUNCH) {
             launchTimer.reset();
-            launcherState = LauncherState.HIVE_LAUNCHING;
+            nectarLauncherState = LauncherState.HIVE_LAUNCHING;
         }
     }
 
     public void FlowerRevPressed() {
-        if(launcherState == LauncherState.IDLE)  {
-            launcherState = LauncherState.FLOWER_REVVING_UP;
-        } else if (launcherState == LauncherState.FLOWER_REVVING_UP || launcherState == LauncherState.FLOWER_READY_TO_LAUNCH) {
-            launcherState = LauncherState.IDLE;
+        if(nectarLauncherState == LauncherState.IDLE)  {
+            nectarLauncherState = LauncherState.FLOWER_REVVING_UP;
+        } else if (nectarLauncherState == LauncherState.FLOWER_REVVING_UP || nectarLauncherState == LauncherState.FLOWER_READY_TO_LAUNCH) {
+            nectarLauncherState = LauncherState.IDLE;
         }
     }
 
     public void FlowerLaunchPressed() {
-        if (launcherState == LauncherState.FLOWER_READY_TO_LAUNCH) {
+        if (nectarLauncherState == LauncherState.FLOWER_READY_TO_LAUNCH) {
             launchTimer.reset();
-            launcherState = LauncherState.FLOWER_LAUNCHING;
+            nectarLauncherState = LauncherState.FLOWER_LAUNCHING;
+        }
+    }
+    public boolean isRunning() {
+        return nectarLauncherState != LauncherState.IDLE;
+    }
+
+    public void hiveRevUp() {
+        if (nectarLauncherState == LauncherState.IDLE) {
+            nectarLauncherState = LauncherState.HIVE_REVVING_UP;
+        }
+    }
+
+    public void spinDown() {
+        if (nectarLauncherState != LauncherState.HIVE_LAUNCHING
+                && nectarLauncherState != LauncherState.FLOWER_LAUNCHING) {
+            nectarLauncherState = LauncherState.IDLE;
         }
     }
 
 
     // - - - 7. stop() method for TeleOp end - - -
     public void stop() {
-        launcher.setVelocity(0);
-        gate.setPosition(GATE_CLOSED);
-        launcherState = LauncherState.IDLE;
+        nectarLauncher.setVelocity(0);
+        nectarGate.setPosition(GATE_CLOSED);
+        nectarLauncherState = LauncherState.IDLE;
     }
 
 
@@ -136,76 +154,76 @@ public class CBNectarLauncherSM {
         );
 
         double flywheelTargetRPM = 0;
-        if (launcherState == LauncherState.HIVE_REVVING_UP
-                || launcherState == LauncherState.HIVE_READY_TO_LAUNCH
-                || launcherState == LauncherState.HIVE_LAUNCHING) {
+        if (nectarLauncherState == LauncherState.HIVE_REVVING_UP
+                || nectarLauncherState == LauncherState.HIVE_READY_TO_LAUNCH
+                || nectarLauncherState == LauncherState.HIVE_LAUNCHING) {
             flywheelTargetRPM = HIVE_NECTAR_TARGET_RPM;
-        } else if (launcherState == LauncherState.FLOWER_REVVING_UP
-                || launcherState == LauncherState.FLOWER_READY_TO_LAUNCH
-                || launcherState == LauncherState.FLOWER_LAUNCHING) {
+        } else if (nectarLauncherState == LauncherState.FLOWER_REVVING_UP
+                || nectarLauncherState == LauncherState.FLOWER_READY_TO_LAUNCH
+                || nectarLauncherState == LauncherState.FLOWER_LAUNCHING) {
             flywheelTargetRPM = FLOWER_LAUNCH_TARGET_RPM;
         }
         double flywheelTargetTPS = (flywheelTargetRPM / 60.0) * TICKS_PER_MOTOR_REV;
         double flywheelRPM = getRPM();
 
-        switch (launcherState) {
+        switch (nectarLauncherState) {
             case IDLE:
-                launcher.setPower(0);
-                gate.setPosition(GATE_CLOSED);
+                nectarLauncher.setPower(0);
+                nectarGate.setPosition(GATE_CLOSED);
                 //Goes to HIVE_REVVING_UP when rev button is pressed (button)
-                //Outputs: flywheel is off and gate is closed
+                //Outputs: flywheel is off and nectarGate is closed
                 break;
             case HIVE_REVVING_UP:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
-                launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-                launcher.setVelocity(flywheelTargetTPS);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
+                nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                nectarLauncher.setVelocity(flywheelTargetTPS);
                 if (Math.abs(flywheelRPM - flywheelTargetRPM) < HIVE_RPM_TOLERANCE) {
-                    launcherState = LauncherState.HIVE_READY_TO_LAUNCH;
+                    nectarLauncherState = LauncherState.HIVE_READY_TO_LAUNCH;
                 }
-                gate.setPosition(GATE_CLOSED);
+                nectarGate.setPosition(GATE_CLOSED);
                 //Goes to HIVE_READY_TO_LAUNCH when target RPM is reached (automatic)
                 //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is going to target speed and gate is closed
+                //Outputs: flywheel is going to target speed and nectarGate is closed
                 break;
             case HIVE_READY_TO_LAUNCH:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
-                launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-                gate.setPosition(GATE_CLOSED);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
+                nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                nectarGate.setPosition(GATE_CLOSED);
                 //Goes to HIVE_LAUNCHING when launch button is pressed (button)
                 //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is holding target speed and gate is closed
+                //Outputs: flywheel is holding target speed and nectarGate is closed
                 break;
             case HIVE_LAUNCHING:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
-                launcher.setVelocity(flywheelTargetTPS);
-                gate.setPosition(GATE_OPEN);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
+                nectarLauncher.setVelocity(flywheelTargetTPS);
+                nectarGate.setPosition(GATE_OPEN);
                 if (launchTimer.milliseconds() >= LAUNCH_TIME_MS) {
-                    launcherState = LauncherState.IDLE;
+                    nectarLauncherState = LauncherState.IDLE;
                 }
                 //Goes to IDLE once launch timer is up (automatic)
                 //Rev press is ignored during HIVE_LAUNCHING state
-                //Outputs: flywheel is holding target speed and gate is open
+                //Outputs: flywheel is holding target speed and nectarGate is open
                 break;
             case FLOWER_REVVING_UP:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
-                launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-                launcher.setVelocity(flywheelTargetTPS);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
+                nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+                nectarLauncher.setVelocity(flywheelTargetTPS);
                 if (Math.abs(flywheelRPM - flywheelTargetRPM) < FLOWER_RPM_TOLERANCE) {
-                    launcherState = LauncherState.FLOWER_READY_TO_LAUNCH;
+                    nectarLauncherState = LauncherState.FLOWER_READY_TO_LAUNCH;
                 }
-                gate.setPosition(GATE_CLOSED);
+                nectarGate.setPosition(GATE_CLOSED);
                 break;
             case FLOWER_READY_TO_LAUNCH:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
-                launcher.setVelocity(flywheelTargetTPS);
-                gate.setPosition(GATE_CLOSED);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
+                nectarLauncher.setVelocity(flywheelTargetTPS);
+                nectarGate.setPosition(GATE_CLOSED);
                 break;
             case FLOWER_LAUNCHING:
-                launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
-                launcher.setVelocity(flywheelTargetTPS);
-                gate.setPosition(GATE_OPEN);
+                nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, FLOWER_PIDF);
+                nectarLauncher.setVelocity(flywheelTargetTPS);
+                nectarGate.setPosition(GATE_OPEN);
                 if (launchTimer.milliseconds() >= LAUNCH_TIME_MS) {
-                    launcherState = LauncherState.IDLE;
+                    nectarLauncherState = LauncherState.IDLE;
                 }
                 break;
         }
