@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerArm;
+import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerBar;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Launcher;
 
@@ -26,7 +26,7 @@ public class BerthaAudienceOneTipRED extends OpMode {
     private Follower follower;
     private Intake intake;
     private Launcher launcher;
-    private FlowerArm flowerArm;
+    private FlowerBar flowerBar;
 
     ////////////////////////POSES////////////////////////
     private final PoseFactory p = PoseFactory.degrees();
@@ -65,12 +65,12 @@ public class BerthaAudienceOneTipRED extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
-        flowerArm = new FlowerArm(hardwareMap);
+        flowerBar = new FlowerBar(hardwareMap);
 
         follower.setPose(startPose);
         follower.update();
 
-        flowerArm.initFlower();
+        flowerBar.initFlower();
     }
 
     @Override
