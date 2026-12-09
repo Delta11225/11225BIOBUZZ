@@ -22,7 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Testing.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerArm;
+import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerBar;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Launcher;
 
@@ -32,7 +32,7 @@ public class BerthaBacksideTipDelayBLUE extends OpMode {
     private Follower follower;
     private Intake intake;
     private Launcher launcher;
-    private FlowerArm flowerArm;
+    private FlowerBar flowerBar;
 
     ////////////////////////POSES////////////////////////
     private final PoseFactory p = PoseFactory.degrees();
@@ -122,7 +122,7 @@ public class BerthaBacksideTipDelayBLUE extends OpMode {
             follow(follower, toFlower()),
             sequential(
                 waitUntil(()-> follower.pathIndex() >= 1),
-                flowerArm.flowerArmDown()
+                flowerBar.flowerBarDown()
             )
         );
     }
@@ -142,7 +142,7 @@ public class BerthaBacksideTipDelayBLUE extends OpMode {
                 follow(follower, jiggleFlower()),
                 intake.intakeSeconds(1)
             ),
-            flowerArm.flowerArmUp()
+            flowerBar.flowerBarUp()
         );
     }
     private Command secondLaunch(){
@@ -183,12 +183,12 @@ public class BerthaBacksideTipDelayBLUE extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
-        flowerArm = new FlowerArm(hardwareMap);
+        flowerBar = new FlowerBar(hardwareMap);
 
         follower.setPose(startPose);
         follower.update();
 
-        flowerArm.initFlower();
+        flowerBar.initFlower();
     }
 
     @Override

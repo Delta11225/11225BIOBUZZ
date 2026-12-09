@@ -22,7 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Testing.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerArm;
+import org.firstinspires.ftc.teamcode.pedro.Subsystems.FlowerBar;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Subsystems.Launcher;
 
@@ -32,7 +32,7 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
     private Follower follower;
     private Intake intake;
     private Launcher launcher;
-    private FlowerArm flowerArm;
+    private FlowerBar flowerBar;
 
     ////////////////////////POSES////////////////////////
     private final PoseFactory p = PoseFactory.degrees();
@@ -163,7 +163,7 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
             follow(follower, toFlower1()),
             sequential(
                 waitUntil(()-> follower.pathIndex() >= 1),
-                flowerArm.flowerArmDown()
+                flowerBar.flowerBarDown()
             )
         );
     }
@@ -183,7 +183,7 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
                     follow(follower, jiggleFlower1()),
                     intake.intakeSeconds(1)
                 ),
-            flowerArm.flowerArmUp()
+            flowerBar.flowerBarUp()
         );
     }
     private Command goToOppositeSideAndLaunch(){
@@ -201,7 +201,7 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
     private Command goToFlower2(){
         return parallel(
             follow(follower, toFlower2()),
-            flowerArm.flowerArmDown()
+            flowerBar.flowerBarDown()
         );
     }
     private Command intakeFlower2(){
@@ -220,7 +220,7 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
                     follow(follower, jiggleFlower2()),
                     intake.intakeSeconds(1)
                 ),
-            flowerArm.flowerArmUp()
+            flowerBar.flowerBarUp()
         );
     }
     private Command thirdLaunch(){
@@ -265,12 +265,12 @@ public class BerthaSoloTwoTipBLUE extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
-        flowerArm = new FlowerArm(hardwareMap);
+        flowerBar = new FlowerBar(hardwareMap);
 
         follower.setPose(startPose);
         follower.update();
 
-        flowerArm.initFlower();
+        flowerBar.initFlower();
     }
 
     @Override
