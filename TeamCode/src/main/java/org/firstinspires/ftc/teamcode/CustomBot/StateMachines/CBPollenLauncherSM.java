@@ -17,12 +17,12 @@ public class CBPollenLauncherSM {
     }
 
     // - - - 2. Hardware/Values - - -
-    private DcMotorEx launcher;
-    private Servo gate = null;
+    private DcMotorEx pollenLauncher;
+    private Servo pollenGate = null;
     private final ElapsedTime launchTimer = new ElapsedTime();
 
-    public static final double F = 25.10;
-    public static final double P = 173.02;
+    public static final double F = 15.45;
+    public static final double P = 150;
     public static final double D = 0.03;
 
     // - - - 3. Constants - - -
@@ -30,20 +30,20 @@ public class CBPollenLauncherSM {
     public static final double TICKS_PER_MOTOR_REV = 28;
     public static final double LAUNCH_TIME_MS = 2500;
     public static final double RPM_TOLERANCE = 60;
-    public static final double POLLEN_TARGET_RPM = 2190;
-    public static final double GATE_CLOSED = 0.455;
-    public static final double GATE_OPEN = 0.0;
+    public static final double POLLEN_TARGET_RPM = 2300;
+    public static final double GATE_CLOSED = 0;
+    public static final double GATE_OPEN = 0.07;
 
     // - - - 4. State Variables - - -
-    private LauncherState launcherState = LauncherState.IDLE;
+    private LauncherState pollenLauncherState = LauncherState.IDLE;
 
     // - - - 5. Initialization - - -
 
         public void init (HardwareMap hardwareMap) {
-            launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-            gate = hardwareMap.get(Servo.class, "gate");
+            pollenLauncher = hardwareMap.get(DcMotorEx.class, "pollenLauncher");
+            pollenGate = hardwareMap.get(Servo.class, "pollenGate");
 
-            launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            pollenLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
             PIDFCoefficients PIDF = new PIDFCoefficients(
                     P,
@@ -51,41 +51,57 @@ public class CBPollenLauncherSM {
                     D,
                     F
             );
-            launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
-            launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            pollenLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
+            pollenLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            pollenGate.setPosition(GATE_CLOSED);
         }
 
     // - - - 6. Getter and button methods for state - - -
         public LauncherState getLaunchState()   {
 
-        return launcherState;
+        return pollenLauncherState;
         }
         public double getRPM() {
 
-        return launcher.getVelocity() * 60 / TICKS_PER_MOTOR_REV;
+        return pollenLauncher.getVelocity() * 60 / TICKS_PER_MOTOR_REV;
         }
         public void revPressed () {
-            if (launcherState == LauncherState.IDLE) {
-                launcherState = LauncherState.REVVING_UP;
+            if (pollenLauncherState == LauncherState.IDLE) {
+                pollenLauncherState = LauncherState.REVVING_UP;
             }
-            else if (launcherState == LauncherState.REVVING_UP || launcherState == LauncherState.READY_TO_LAUNCH) {
-                launcherState = LauncherState.IDLE;
+            else if (pollenLauncherState == LauncherState.REVVING_UP || pollenLauncherState == LauncherState.READY_TO_LAUNCH) {
+                pollenLauncherState = LauncherState.IDLE;
             }
         }
 
         public void launchPressed () {
-            if(launcherState == LauncherState.READY_TO_LAUNCH) {
+            if(pollenLauncherState == LauncherState.READY_TO_LAUNCH) {
                 launchTimer.reset();
-                launcherState = LauncherState.LAUNCHING;
+                pollenLauncherState = LauncherState.LAUNCHING;
             }
         }
+    public boolean isRunning() {
+        return pollenLauncherState != LauncherState.IDLE;
+    }
+
+    public void revUp() {
+        if (pollenLauncherState == LauncherState.IDLE) {
+            pollenLauncherState = LauncherState.REVVING_UP;
+        }
+    }
+
+    public void spinDown() {
+        if (pollenLauncherState != LauncherState.LAUNCHING) {
+            pollenLauncherState = LauncherState.IDLE;
+        }
+    }
 
 
     // - - - 7. stop() method for TeleOp end - - -
     public void stop() {
-        launcher.setVelocity(0);
-        gate.setPosition(GATE_CLOSED);
-        launcherState = LauncherState.IDLE;
+        pollenLauncher.setVelocity(0);
+        pollenGate.setPosition(GATE_CLOSED);
+        pollenLauncherState = LauncherState.IDLE;
     }
 
 
@@ -94,39 +110,39 @@ public class CBPollenLauncherSM {
         double flywheelTargetTPS = (flywheelTargetRPM/60.0)*TICKS_PER_MOTOR_REV;
         double flywheelRPM = getRPM();
 
-        switch (launcherState) {
+        switch (pollenLauncherState) {
             case IDLE:
-                launcher.setPower(0);
-                gate.setPosition(GATE_CLOSED);
+                pollenLauncher.setPower(0);
+                pollenGate.setPosition(GATE_CLOSED);
                 //Goes to REVVING_UP when rev button is pressed (button)
-                //Outputs: flywheel is off and gate is closed
+                //Outputs: flywheel is off and pollenGate is closed
                 break;
             case REVVING_UP:
-                launcher.setVelocity(flywheelTargetTPS);
+                pollenLauncher.setVelocity(flywheelTargetTPS);
                 if(Math.abs(flywheelRPM-flywheelTargetRPM)< RPM_TOLERANCE){
-                    launcherState = LauncherState.READY_TO_LAUNCH;
+                    pollenLauncherState = LauncherState.READY_TO_LAUNCH;
                 }
-                gate.setPosition(GATE_CLOSED);
+                pollenGate.setPosition(GATE_CLOSED);
                 //Goes to READY_TO_LAUNCH when target RPM is reached (automatic)
                 //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is going to target speed and gate is closed
+                //Outputs: flywheel is going to target speed and pollenGate is closed
                 break;
             case READY_TO_LAUNCH:
-                launcher.setVelocity(flywheelTargetTPS);
-                gate.setPosition(GATE_CLOSED);
+                pollenLauncher.setVelocity(flywheelTargetTPS);
+                pollenGate.setPosition(GATE_CLOSED);
                 //Goes to LAUNCHING when launch button is pressed (button)
                 //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is holding target speed and gate is closed
+                //Outputs: flywheel is holding target speed and pollenGate is closed
                 break;
             case LAUNCHING:
-                launcher.setVelocity(flywheelTargetTPS);
-                gate.setPosition(GATE_OPEN);
+                pollenLauncher.setVelocity(flywheelTargetTPS);
+                pollenGate.setPosition(GATE_OPEN);
                 if (launchTimer.milliseconds() >= LAUNCH_TIME_MS) {
-                    launcherState = LauncherState.IDLE;
+                    pollenLauncherState = LauncherState.IDLE;
                 }
                 //Goes to IDLE once launch timer is up (automatic)
                 //Rev press is ignored during LAUNCHING state
-                //Outputs: flywheel is holding target speed and gate is open
+                //Outputs: flywheel is holding target speed and pollenGate is open
                 break;
         }
     }

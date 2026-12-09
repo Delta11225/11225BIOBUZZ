@@ -16,14 +16,19 @@ public class Custom_Nectar_Launcher_TeleOp extends OpMode {
 
     @Override
     public void loop() {
-        if (gamepad1.xWasPressed()) {
-            launcher.revPressed();
+        if (gamepad2.xWasPressed()) {
+            launcher.HiveRevPressed();
         }
-        if (gamepad1.yWasPressed()) {
-            launcher.launchPressed();
+        if (gamepad2.rightTriggerWasPressed()) {
+            launcher.HiveLaunchPressed();
         }
+        if (gamepad2.aWasPressed()) {
+            launcher.FlowerRevPressed();
+        }
+        if (gamepad2.leftTriggerWasPressed())
+            launcher.FlowerLaunchPressed();
 
-        launcher.update(CBNectarLauncherSM.NECTAR_TARGET_RPM);
+        launcher.update();
 
         telemetry.addData("State", launcher.getLaunchState());
         telemetry.addData("RPM", launcher.getRPM());
