@@ -21,14 +21,14 @@ public class BallCounter2Sensor extends OpMode {
     }
     @Override
     public void loop(){
-        double distanceCm1 = distanceSensor1.getDistance(DistanceUnit.CM);
-        double distanceCm2 = distanceSensor2.getDistance(DistanceUnit.CM);
+        double distanceCm1 = distanceSensor1.getDistance(DistanceUnit.CM);//long range
+        double distanceCm2 = distanceSensor2.getDistance(DistanceUnit.CM);//short range
 
         //turning the double from the distance sensor into a boolean
-        if ((distanceCm1 < 2.0) || (distanceCm2 < 2.0)){
+        if ((distanceCm1 < 3.0) || (distanceCm2 < 1.5)){
             ballDetectionNow = true;
         }
-        else if ((distanceCm1 >= 4.0) && (distanceCm2 >= 4.0)){
+        else if ((distanceCm1 >= 3.0) && (distanceCm2 >= 1.5)){
             ballDetectionNow = false;
         }
 
@@ -41,14 +41,13 @@ public class BallCounter2Sensor extends OpMode {
 
 
 
-            telemetry.addData("Ball Count", ballCount);
+        telemetry.addData("Ball Count", ballCount);
             //nested addData rounds distance to the 2nd decimal point and then gives it to the outer method to display the units of measurement (cm)
             telemetry.addData("Sensor 1 Distance", distanceCm1);
             telemetry.addData("Sensor 2 Distance", distanceCm2);
             telemetry.addData("Distance (cm)", String.format("%.2f", distanceCm1));
             telemetry.addData("Distance (cm)", String.format("%.2f", distanceCm2));
             telemetry.addData("Ball detected", ballDetectionNow);
-
 
 
     }
