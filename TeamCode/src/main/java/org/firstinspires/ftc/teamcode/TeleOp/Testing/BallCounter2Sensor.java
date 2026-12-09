@@ -50,6 +50,5 @@ public class BallCounter2Sensor extends OpMode {
             telemetry.addData("Ball detected", ballDetectionNow);
 
 
-
     }
 }
