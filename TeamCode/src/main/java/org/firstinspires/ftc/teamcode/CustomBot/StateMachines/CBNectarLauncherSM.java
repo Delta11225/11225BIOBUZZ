@@ -48,8 +48,8 @@ public class CBNectarLauncherSM {
     // - - - 5. Initialization - - -
 
     public void init(HardwareMap hardwareMap) {
-        nectarLauncher = hardwareMap.get(DcMotorEx.class, "nectarLauncher");
-        nectarGate = hardwareMap.get(Servo.class, "nectarGate");
+        nectarLauncher = hardwareMap.get(DcMotorEx.class, "nectar_launcher");
+        nectarGate = hardwareMap.get(Servo.class, "nectar_gate");
         PIDFCoefficients HIVE_PIDF = new PIDFCoefficients(
                 HIVE_P,
                 0,

@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.CustomBot.StateMachines;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.TeleOp.StateMachines.BerthaSM.BerthaIntakeSM;
-
 public class CBIntakeSM {
     public enum MotorState{
         IDLE,

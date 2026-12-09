@@ -40,8 +40,8 @@ public class CBPollenLauncherSM {
     // - - - 5. Initialization - - -
 
         public void init (HardwareMap hardwareMap) {
-            pollenLauncher = hardwareMap.get(DcMotorEx.class, "pollenLauncher");
-            pollenGate = hardwareMap.get(Servo.class, "pollenGate");
+            pollenLauncher = hardwareMap.get(DcMotorEx.class, "pollen_launcher");
+            pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
 
             pollenLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 

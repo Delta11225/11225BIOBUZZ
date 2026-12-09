@@ -11,11 +11,11 @@ public class CBFlowerBarSM {
         IDLE
     }
     private Servo flowerBar;
-    double flowerBarUp = 0.6;
-    double flowerBarDown = 0.042;
+    double flowerBarUp = 0.1077;
+    double flowerBarDown = 0.3933;
     private CBFlowerBarSM.MotorState currentState = CBFlowerBarSM.MotorState.IDLE;
     public void init(HardwareMap hardwareMap){
-        flowerBar = hardwareMap.get(Servo.class,"flowerBar");
+        flowerBar = hardwareMap.get(Servo.class,"flower_bar");
 
 
     }
