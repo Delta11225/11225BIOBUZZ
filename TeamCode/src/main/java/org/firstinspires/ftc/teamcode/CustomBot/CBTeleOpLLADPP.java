@@ -112,44 +112,44 @@ public class CBTeleOpLLADPP extends OpMode {
 
         follower=Constants.create(hardwareMap);
 
-        odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
-
-        odo.setOffsets(32.5, -37.5, DistanceUnit.MM); //TODO @PIERSON WE NEED UPDATED VALUES
-
-        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD); //TODO @PIERSON WE NEED UPDATED VALUES
-
-        //odo.recalibrateIMU();
-        odo.resetPosAndIMU();
+//        odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
+//
+//        odo.setOffsets(32.5, -37.5, DistanceUnit.MM); //TODO @PIERSON WE NEED UPDATED VALUES
+//
+//        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD); //TODO @PIERSON WE NEED UPDATED VALUES
+//
+//        //odo.recalibrateIMU();
+//        odo.resetPosAndIMU();
 
         limelight = hardwareMap.get(Limelight3A.class, "Limelight");
 
         limelight.pipelineSwitch(PIPELINE);
 
 
-        rearLeft = hardwareMap.dcMotor.get("lr");
-        rearLeft.setDirection(DcMotor.Direction.REVERSE);
+//        rearLeft = hardwareMap.dcMotor.get("lr");
+//        rearLeft.setDirection(DcMotor.Direction.REVERSE);
+//
+//        frontLeft = hardwareMap.dcMotor.get("lf");
+//        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+//
+//        frontRight = hardwareMap.dcMotor.get("rf");
+//        frontRight.setDirection(DcMotor.Direction.FORWARD);
+//
+//        rearRight = hardwareMap.dcMotor.get("rr");
+//        rearRight.setDirection(DcMotor.Direction.FORWARD);
 
-        frontLeft = hardwareMap.dcMotor.get("lf");
-        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+//        follower = Constants.create(hardwareMap);
 
-        frontRight = hardwareMap.dcMotor.get("rf");
-        frontRight.setDirection(DcMotor.Direction.FORWARD);
+//        rearRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        rearLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+//        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        rearRight = hardwareMap.dcMotor.get("rr");
-        rearRight.setDirection(DcMotor.Direction.FORWARD);
-
-        follower = Constants.create(hardwareMap);
-
-        rearRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rearLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        //SET DRIVE MOTORS TO START AT 0
-        frontLeft.setPower(0);
-        frontRight.setPower(0);
-        rearLeft.setPower(0);
-        rearRight.setPower(0);
+//        //SET DRIVE MOTORS TO START AT 0
+//        frontLeft.setPower(0);
+//        frontRight.setPower(0);
+//        rearLeft.setPower(0);
+//        rearRight.setPower(0);
 
         //INITIALIZE STATE MACHINES
         nectarLauncher.init(hardwareMap);
@@ -158,7 +158,7 @@ public class CBTeleOpLLADPP extends OpMode {
         flowerBar.init(hardwareMap);
 
 
-
+        //set initial states for robot
         flowerBar.setState(CBFlowerBarSM.MotorState.UP);
 
 

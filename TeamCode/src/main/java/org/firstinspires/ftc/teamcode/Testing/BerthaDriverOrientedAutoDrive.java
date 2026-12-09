@@ -19,32 +19,32 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @TeleOp(name = "Bertha Pedro Drive Test and Auto Drive", group = "Bertha")
 public class BerthaDriverOrientedAutoDrive extends OpMode {
 
-    public DcMotor rearLeft = null;
-    public DcMotor rearRight = null;
-    public DcMotor frontLeft = null;
-    public DcMotor frontRight = null;
+//    public DcMotor rearLeft = null;
+//    public DcMotor rearRight = null;
+//    public DcMotor frontLeft = null;
+//    public DcMotor frontRight = null;
 
     //GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
 
 
     private ElapsedTime runtime = new ElapsedTime();
 
-    double frontLeftV;
-    double rearLeftV;
-    double frontRightV;
-    double rearRightV;
-
-    double forward;
-    double right;
-    double clockwise;
-
-    double denominator;
-    double temp;
-    double side;
+//    double frontLeftV;
+//    double rearLeftV;
+//    double frontRightV;
+//    double rearRightV;
+//
+//    double forward;
+//    double right;
+//    double clockwise;
+//
+//    double denominator;
+//    double temp;
+//    double side;
 
     double currentAngle;
 
-    double baselauncherRPM = 0;
+//    double baselauncherRPM = 0;
 
     private Follower follower;
 
