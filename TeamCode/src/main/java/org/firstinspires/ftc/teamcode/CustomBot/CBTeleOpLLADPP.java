@@ -20,9 +20,10 @@ import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBFlowerBarSM;
 import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBIntakeSM;
 import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBNectarLauncherSM;
 import org.firstinspires.ftc.teamcode.CustomBot.StateMachines.CBPollenLauncherSM;
-import org.firstinspires.ftc.teamcode.Testing.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.Testing.OpModeStorage;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Pedro.Constants;
+import org.firstinspires.ftc.teamcode.TeleOp.Testing.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
+
 
 @TeleOp
 public class CBTeleOpLLADPP extends OpMode {
@@ -110,8 +111,8 @@ public class CBTeleOpLLADPP extends OpMode {
     @Override
     public void init() {
 
-        follower=Constants.create(hardwareMap);
-
+        //follower=Constants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
 //        odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 //
 //        odo.setOffsets(32.5, -37.5, DistanceUnit.MM); //TODO @PIERSON WE NEED UPDATED VALUES
@@ -436,7 +437,7 @@ public class CBTeleOpLLADPP extends OpMode {
             intake.setState(CBIntakeSM.MotorState.INTAKE);
         }
         nectarLauncher.update();
-        pollenLauncher.update(CBPollenLauncherSM.POLLEN_TARGET_RPM);
+        pollenLauncher.update();
         flowerBar.update();
         intake.update();
     }/////end of peripheral move////////

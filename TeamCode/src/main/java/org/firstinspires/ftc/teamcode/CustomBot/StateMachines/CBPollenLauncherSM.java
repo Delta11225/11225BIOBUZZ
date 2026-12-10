@@ -40,20 +40,12 @@ public class CBPollenLauncherSM {
     // - - - 5. Initialization - - -
 
         public void init (HardwareMap hardwareMap) {
-            pollenLauncher = hardwareMap.get(DcMotorEx.class, "pollen_launcher");
             pollenGate = hardwareMap.get(Servo.class, "pollen_gate");
-
-            pollenLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-            PIDFCoefficients PIDF = new PIDFCoefficients(
-                    P,
-                    0,
-                    D,
-                    F
-            );
-            pollenLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
-            pollenLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
             pollenGate.setPosition(GATE_CLOSED);
+
+            pollenLauncher = hardwareMap.get(DcMotorEx.class, "pollen_launcher");
+            pollenLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            pollenLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         }
 
     // - - - 6. Getter and button methods for state - - -
@@ -96,7 +88,6 @@ public class CBPollenLauncherSM {
         }
     }
 
-
     // - - - 7. stop() method for TeleOp end - - -
     public void stop() {
         pollenLauncher.setVelocity(0);
@@ -105,44 +96,45 @@ public class CBPollenLauncherSM {
     }
 
 
-    public void update(double flywheelTargetRPM) {
+    public void update() {
+        PIDFCoefficients PIDF = new PIDFCoefficients(P, 0, D, F);
 
-        double flywheelTargetTPS = (flywheelTargetRPM/60.0)*TICKS_PER_MOTOR_REV;
+        double flywheelTargetRPM = 0;
+
+        if (pollenLauncherState == LauncherState.REVVING_UP
+                || pollenLauncherState == LauncherState.READY_TO_LAUNCH
+                || pollenLauncherState == LauncherState.LAUNCHING) {
+            flywheelTargetRPM = POLLEN_TARGET_RPM;
+        }
+
+        double flywheelTargetTPS = (flywheelTargetRPM / 60.0) * TICKS_PER_MOTOR_REV;
         double flywheelRPM = getRPM();
 
         switch (pollenLauncherState) {
             case IDLE:
                 pollenLauncher.setPower(0);
                 pollenGate.setPosition(GATE_CLOSED);
-                //Goes to REVVING_UP when rev button is pressed (button)
-                //Outputs: flywheel is off and pollenGate is closed
                 break;
             case REVVING_UP:
+                pollenLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
                 pollenLauncher.setVelocity(flywheelTargetTPS);
-                if(Math.abs(flywheelRPM-flywheelTargetRPM)< RPM_TOLERANCE){
+                pollenGate.setPosition(GATE_CLOSED);
+                if (Math.abs(flywheelRPM - flywheelTargetRPM) < RPM_TOLERANCE) {
                     pollenLauncherState = LauncherState.READY_TO_LAUNCH;
                 }
-                pollenGate.setPosition(GATE_CLOSED);
-                //Goes to READY_TO_LAUNCH when target RPM is reached (automatic)
-                //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is going to target speed and pollenGate is closed
                 break;
             case READY_TO_LAUNCH:
+                pollenLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
                 pollenLauncher.setVelocity(flywheelTargetTPS);
                 pollenGate.setPosition(GATE_CLOSED);
-                //Goes to LAUNCHING when launch button is pressed (button)
-                //Goes to IDLE when rev button is pressed (button)
-                //Outputs: flywheel is holding target speed and pollenGate is closed
                 break;
             case LAUNCHING:
+                pollenLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, PIDF);
                 pollenLauncher.setVelocity(flywheelTargetTPS);
                 pollenGate.setPosition(GATE_OPEN);
                 if (launchTimer.milliseconds() >= LAUNCH_TIME_MS) {
                     pollenLauncherState = LauncherState.IDLE;
                 }
-                //Goes to IDLE once launch timer is up (automatic)
-                //Rev press is ignored during LAUNCHING state
-                //Outputs: flywheel is holding target speed and pollenGate is open
                 break;
         }
     }

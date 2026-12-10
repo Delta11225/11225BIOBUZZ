@@ -27,9 +27,9 @@ public class CBNectarLauncherSM {
     public static final double HIVE_F = 13.6741;
     public static final double HIVE_P = 160;
     public static final double HIVE_D = 0.03;
-    public static final double FLOWER_F = 0;
-    public static final double FLOWER_P = 0;
-    public static final double FLOWER_D = 0;
+    public static final double FLOWER_F = 13.6741;
+    public static final double FLOWER_P = 160;
+    public static final double FLOWER_D = 0.03;
 
     // - - - 3. Constants - - -
 
@@ -37,7 +37,7 @@ public class CBNectarLauncherSM {
     public static final double LAUNCH_TIME_MS = 2500;
     public static final double HIVE_RPM_TOLERANCE = 60;
     public static final double HIVE_NECTAR_TARGET_RPM = 2400;
-    public static final double FLOWER_LAUNCH_TARGET_RPM = 1000;
+    public static final double FLOWER_LAUNCH_TARGET_RPM = 500;
     public static final double FLOWER_RPM_TOLERANCE = 50;
     public static final double GATE_CLOSED = 0;
     public static final double GATE_OPEN = 0.09;
@@ -48,28 +48,12 @@ public class CBNectarLauncherSM {
     // - - - 5. Initialization - - -
 
     public void init(HardwareMap hardwareMap) {
-        nectarLauncher = hardwareMap.get(DcMotorEx.class, "nectar_launcher");
         nectarGate = hardwareMap.get(Servo.class, "nectar_gate");
-        PIDFCoefficients HIVE_PIDF = new PIDFCoefficients(
-                HIVE_P,
-                0,
-                HIVE_D,
-                HIVE_F
-        );
-        nectarLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, HIVE_PIDF);
-        nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        nectarGate.setPosition(GATE_CLOSED);
 
-
-        PIDFCoefficients FLOWER_PIDF = new PIDFCoefficients(
-                FLOWER_P,
-                0,
-                FLOWER_D,
-                FLOWER_F
-        );
-
+        nectarLauncher = hardwareMap.get(DcMotorEx.class, "nectar_launcher");
         nectarLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         nectarLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        nectarGate.setPosition(GATE_CLOSED);
     }
 
     // - - - 6. Getter and button methods for state - - -
@@ -154,6 +138,7 @@ public class CBNectarLauncherSM {
         );
 
         double flywheelTargetRPM = 0;
+
         if (nectarLauncherState == LauncherState.HIVE_REVVING_UP
                 || nectarLauncherState == LauncherState.HIVE_READY_TO_LAUNCH
                 || nectarLauncherState == LauncherState.HIVE_LAUNCHING) {
