@@ -44,7 +44,7 @@ public class CBTeleOpLLADPP2 extends OpMode {
     private boolean autoDriving = false;
 
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose Launch_Spot_A = p.of(55, 8, 270);
+    private final Pose Launch_Spot_A = p.of(55, 8, 270);//TODO @Sophia this needs updating for custom bot & Start working on flower positions
 
     ///////////////////////// VARIABLES FOR LIMELIGHT DETECTION ///////////////////////////////////////
     private static final int PIPELINE = 2;
