@@ -165,7 +165,7 @@ public class BerthaBacksideTipDelayBLUE extends OpMode {
 
     private Command autoRoutine(){
         return sequential(
-            waitMs(14000),
+            waitMs(6000),
             firstLaunch(),
             goToFlower(),
             intakeFlower(),

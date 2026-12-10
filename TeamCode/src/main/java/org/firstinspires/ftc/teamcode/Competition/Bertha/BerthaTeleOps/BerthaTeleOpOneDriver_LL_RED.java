@@ -56,8 +56,8 @@ public class BerthaTeleOpOneDriver_LL_RED extends OpMode {
 
     double baselauncherRPM = 0;
 
-    double FLOWER_ARM_UP = 0.6;
-    double FLOWER_ARM_DOWN = 0.042;
+    double FLOWER_ARM_UP = 0.83;
+    double FLOWER_ARM_DOWN = 0.05;
     boolean prevY = false;
     boolean flowerArmUp = true;
     private Limelight3A limelight;

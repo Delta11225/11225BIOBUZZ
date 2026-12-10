@@ -74,7 +74,7 @@ public class BerthaBacksideParkDelayBLUE extends OpMode {
 
     private Command autoRoutine(){
         return sequential(
-            waitMs(20000),
+            waitMs(6000),
             firstLaunch(),
             park()
         );
