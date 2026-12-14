@@ -164,7 +164,7 @@ public class BerthaBacksideTipDelayRED extends OpMode {
 
     private Command autoRoutine(){
         return sequential(
-            waitMs(6000),
+            waitMs(10000),
             firstLaunch(),
             goToFlower(),
             intakeFlower(),
@@ -207,7 +207,7 @@ public class BerthaBacksideTipDelayRED extends OpMode {
     public void stop() {
 
         //Save the robot's final position when Auto ends
-        OpModeStorage.autonomousEndHeading = follower.pose().heading();
+        OpModeStorage.autonomousEndHeading = Math.toDegrees(follower.pose().heading());
 
         //Indicate that a valid Auto position was saved
         OpModeStorage.autoPoseSaved = true;

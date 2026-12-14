@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Competition.CustomBot.CustomBotAutos;
+package org.firstinspires.ftc.teamcode.CustomBot.CustomBotAutos;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;

@@ -174,7 +174,7 @@ public class BerthaAudienceTwoSideBLUE extends OpMode {
         //@Pierson - make sure these lines are at the end of every auto
 
         //Save the robot's final position when Auto ends
-        OpModeStorage.autonomousEndHeading = follower.pose().heading();
+        OpModeStorage.autonomousEndHeading = Math.toDegrees(follower.pose().heading());
 
         //Indicate that a valid Auto position was saved
         OpModeStorage.autoPoseSaved = true;
