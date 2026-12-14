@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.CustomBot;
+package org.firstinspires.ftc.teamcode.CustomBot.TeleOps;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -228,7 +228,7 @@ public class CBTeleOpLLADPP2 extends OpMode {
             turn = clamp(kP_turn * openingBearing, -0.725, 0.725);
         } else {
             // Manual rotation control (negated so right stick turns clockwise)
-            turn = -gamepad1.right_stick_x;
+            turn = gamepad1.right_stick_x;
         }
 
         ///////////////////////// AUTO DRIVE /////////////////////////
