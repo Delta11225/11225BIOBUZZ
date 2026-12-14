@@ -44,11 +44,11 @@ public class CBTeleOpLLADPP2 extends OpMode {
     private boolean autoDriving = false;
 
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose Launch_Spot_A = p.of(55, 8, 270);//TODO @Sophia this needs updating for custom bot & Start working on flower positions
-
+    private final Pose Launch_Spot_A = p.of(24.2, 11.3, 55);
+    private final Pose startPose = p.of(8.5, 9, 0);
     ///////////////////////// VARIABLES FOR LIMELIGHT DETECTION ///////////////////////////////////////
-    private static final int PIPELINE = 2;
-    private static final double ALLIANCE = 0.0;
+    private static final int PIPELINE = 3;
+    private static final double ALLIANCE = 1.0;
     private static final double CAMERA_PITCH_DEG = 35;
 
     /////////////////////////////// APRILTAG CLUSTER INFORMATION ///////////////////////////////
@@ -61,6 +61,7 @@ public class CBTeleOpLLADPP2 extends OpMode {
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
+        follower.setPose(startPose);
 
         limelight = hardwareMap.get(Limelight3A.class, "Limelight");
         limelight.pipelineSwitch(PIPELINE);
@@ -224,11 +225,11 @@ public class CBTeleOpLLADPP2 extends OpMode {
 
         if (autoAlignActive) {
             telemetry.addData("Horizontal Offset (Yaw)", openingBearing);
-            double kP_turn = 0.025;
+            double kP_turn = 0.035;
             turn = clamp(kP_turn * openingBearing, -0.725, 0.725);
         } else {
             // Manual rotation control (negated so right stick turns clockwise)
-            turn = gamepad1.right_stick_x;
+            turn = -gamepad1.right_stick_x;
         }
 
         ///////////////////////// AUTO DRIVE /////////////////////////
