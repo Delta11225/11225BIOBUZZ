@@ -25,10 +25,10 @@ public class BallCounter2Sensor extends OpMode {
         double distanceCm2 = distanceSensor2.getDistance(DistanceUnit.CM);//short range
 
         //turning the double from the distance sensor into a boolean
-        if ((distanceCm1 < 3.0) || (distanceCm2 < 1.5)){
+        if ((distanceCm1 < 3.0) || (distanceCm2 < 3.0)){
             ballDetectionNow = true;
         }
-        else if ((distanceCm1 >= 3.0) && (distanceCm2 >= 1.5)){
+        else if ((distanceCm1 >= 4.0) && (distanceCm2 >= 4.0)){
             ballDetectionNow = false;
         }
 
