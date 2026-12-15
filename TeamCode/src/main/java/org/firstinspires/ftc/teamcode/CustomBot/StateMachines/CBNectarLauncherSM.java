@@ -25,17 +25,17 @@ public class CBNectarLauncherSM {
     private final ElapsedTime launchTimer = new ElapsedTime();
 
     public static final double HIVE_F = 13.6741;
-    public static final double HIVE_P = 160;
-    public static final double HIVE_D = 0.03;
+    public static final double HIVE_P = 122;
+    public static final double HIVE_D = 0.06;
     public static final double FLOWER_F = 13.6741;
-    public static final double FLOWER_P = 160;
-    public static final double FLOWER_D = 0.03;
+    public static final double FLOWER_P = 122;
+    public static final double FLOWER_D = 0.06;
 
     // - - - 3. Constants - - -
 
     public static final double TICKS_PER_MOTOR_REV = 28;
     public static final double LAUNCH_TIME_MS = 2500;
-    public static final double HIVE_RPM_TOLERANCE = 60;
+    public static final double HIVE_RPM_TOLERANCE = 50;
     public static final double HIVE_NECTAR_TARGET_RPM = 2400;
     public static final double FLOWER_LAUNCH_TARGET_RPM = 500;
     public static final double FLOWER_RPM_TOLERANCE = 50;
