@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.TeleOp.OpModeStorage;
 import org.firstinspires.ftc.teamcode.Pedro.Constants;
 
 @TeleOp
-public class CBTeleOpLLADPP2 extends OpMode {
+public class CBTeleOpLLADPP_Current extends OpMode {
 
     //////////////////////// INTEGRATING HARDWARE NOT IN STATE MACHINES /////////////////////////////////////
     private Limelight3A limelight;
