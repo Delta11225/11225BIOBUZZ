@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
 
+import com.pedropathing.math.Pose;
+
 public class OpModeStorage {
 
     //"Static" important! It allows the info to remain accessible when the DS switches from one OpMode to another.

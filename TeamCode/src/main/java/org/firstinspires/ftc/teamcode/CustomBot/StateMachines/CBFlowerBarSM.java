@@ -11,7 +11,7 @@ public class CBFlowerBarSM {
         IDLE
     }
     private Servo flowerBar;
-    double flowerBarUp = 0.1077;
+    double flowerBarUp = 0.072;
     double flowerBarDown = 0.3933;
     private CBFlowerBarSM.MotorState currentState = CBFlowerBarSM.MotorState.IDLE;
     public void init(HardwareMap hardwareMap){

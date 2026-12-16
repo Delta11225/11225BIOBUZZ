@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class FlowerBar {
     private final Servo flowerBar;
-    double FLOWER_BAR_UP = 0.1077;
+    double FLOWER_BAR_UP = 0.072;
     double FLOWER_BAR_DOWN = 0.3933;
 
     public FlowerBar(HardwareMap hardwareMap){
