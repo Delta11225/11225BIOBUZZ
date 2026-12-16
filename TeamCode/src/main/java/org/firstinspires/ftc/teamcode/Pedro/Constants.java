@@ -63,6 +63,16 @@ public class Constants {
                 c.maxAchievableStrafeVelocity.set(54.263499185037006);
                 c.naturalForwardDeceleration.set(44.550680849839935);
                 c.naturalStrafeDeceleration.set(69.02019560324504);
+
+                c.brakeAggression.set(1.2);
+                c.maxBrakingPower.set(0.2);
+                c.maxAccelerationConstraint.set(ForesightConfig.Constraint.NONE);
+                c.maxVelocityConstraint.set(ForesightConfig.Constraint.NONE);
+                c.maxDecelerationConstraint.set(ForesightConfig.Constraint.NONE);
+                c.coastDownToVelocity.set(0.0);
+
+                c.headingDriveRatio.set(0.5);
+                c.brakeAtEnd.set(true);
             }
     );
     public static Follower create(HardwareMap h) {

@@ -29,14 +29,11 @@ public class TestAutoCB extends OpMode {
     private final PoseFactory p = PoseFactory.degrees(); //set all poses
     private final Pose startPose = p.of(56, 9, 180);
     private final Pose flower1Pose = p.of(28, 48, 180);
-    private final Pose flower1IntakePose = p.of(17.5, 48, 180);
-    private final Pose farLaunchPose = p.of(30, 128, 38);
+    private final Pose flower1IntakePose = p.of(17.3, 48, 180);
+    private final Pose farLaunchPose = p.of(30, 128, 44);
     private final Pose CP1 = p.of(28.3, 108.33, 90);
     private final Pose flower2Pose = p.of(48, 115, 90);
-    private final Pose flower2IntakePose = p.of(48, 124.6, 90);
-
-
-
+    private final Pose flower2IntakePose = p.of(50, 126.2, 90);
 
     //define paths (ONLY drivetrain movement!!)
     private Path goFlower1(){
