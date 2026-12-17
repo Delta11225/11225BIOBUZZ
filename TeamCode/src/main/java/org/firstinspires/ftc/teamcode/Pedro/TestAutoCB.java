@@ -37,6 +37,7 @@ public class TestAutoCB extends OpMode {
     private final Pose flower2Pose = p.of(48, 115, 90);
     private final Pose flower2IntakePose = p.of(50, 126.2, 90);
     private final Pose flower2ResetPose = p.of(50, 122, 90);
+    private final Pose parkPose = p.of(16, 125, 0);
 
     //define paths (ONLY drivetrain movement!!)
     private Path goFlower1(){
@@ -104,6 +105,12 @@ public class TestAutoCB extends OpMode {
                         Constants.foresightConfig.maxPathSpeed.at(1.0)
                 );
     }
+    private Path goPark(){
+        return line(farLaunchPose, parkPose).linear(farLaunchPose, parkPose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(1.0)
+                );
+    }
 
     //define commands (movement AND subsystem action)
     private Command flower1(){
@@ -166,6 +173,11 @@ public class TestAutoCB extends OpMode {
                 launchers.pollenLaunchSeconds(2.5, 2350)
         );
     }
+    private Command park(){
+        return sequential(
+                follow(follower, goPark())
+        );
+    }
 
 
     //condense everything together into one singular executable command
@@ -181,8 +193,8 @@ public class TestAutoCB extends OpMode {
                 intakeFlower2(),
                 retryFlower2(),
                 outFlower2(),
-                thirdLaunch()
-
+                thirdLaunch(),
+                park()
         );
     }
 
