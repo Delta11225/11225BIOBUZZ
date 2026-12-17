@@ -42,12 +42,13 @@ public class CBTeleOpLLADPP_SLTest extends OpMode {
     ////////////////////////////////////// VARIABLES FOR AutoDrive Pedro Pathing /////////////////////////////////////
     private static final double STICK_CANCEL = 0.3; // Threshold for cancelling auto-drive
     private boolean autoDriving = false;
+    private boolean launchOnArrival = false;
 
     private final PoseFactory p = PoseFactory.degrees();
     private final Pose Launch_Spot_AR = p.of(27.2+1+3+1, 17.3+4+1, 145);//add 90 degrees because the launchers are not the front of the robot, but instead on the side so i think 90 degrees is right
-    private final Pose Launch_Spot_FR = p.of(20.8, 47.3+6, 270); // for the right flower
-    private final Pose Launch_Spot_AL = p.of(31.1-2, 126.2-2, 50); // for the left angular launcher
-    private final Pose Launch_Spot_FL = p.of(47.8-4.5, 117.7-5, 180); // for the left flower
+    private final Pose Launch_Spot_FR = p.of(20.8, 47.3+6-3-0.5, 270); // for the right flowe0023.r
+    private final Pose Launch_Spot_AL = p.of(34.1, 130.5, 35); // for the left angular launcher
+    private final Pose Launch_Spot_FL = p.of(47.8-4.5+8, 117.7-5+8, 180); // for the left flower
     private final Pose center = p.of(72, 72, 0); // for the left flower
     private final Pose startPose = p.of(9.5, 13, 0);
     ///////////////////////// VARIABLES FOR LIMELIGHT DETECTION ///////////////////////////////////////

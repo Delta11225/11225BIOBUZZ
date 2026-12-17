@@ -7,6 +7,7 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -30,10 +31,12 @@ public class TestAutoCB extends OpMode {
     private final Pose startPose = p.of(56, 9, 180);
     private final Pose flower1Pose = p.of(28, 48, 180);
     private final Pose flower1IntakePose = p.of(17.3, 48, 180);
+    private final Pose flower1ResetPose = p.of(21, 48, 180);
     private final Pose farLaunchPose = p.of(30, 128, 44);
     private final Pose CP1 = p.of(28.3, 108.33, 90);
     private final Pose flower2Pose = p.of(48, 115, 90);
     private final Pose flower2IntakePose = p.of(50, 126.2, 90);
+    private final Pose flower2ResetPose = p.of(50, 122, 90);
 
     //define paths (ONLY drivetrain movement!!)
     private Path goFlower1(){
@@ -44,6 +47,14 @@ public class TestAutoCB extends OpMode {
     }
     private Path goIntakeFlower1(){
         return line(flower1Pose, flower1IntakePose).constant(flower1Pose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.6)
+                );
+    }
+    private Path goRetryFlower1(){
+        Path retryOut = Paths.line(flower1IntakePose, flower1ResetPose).constant(flower1Pose);
+        Path retryIn = Paths.line(flower1ResetPose, flower1IntakePose).constant(flower1Pose);
+        return Paths.path(retryOut, retryIn)
                 .with(
                         Constants.foresightConfig.maxPathSpeed.at(0.6)
                 );
@@ -66,8 +77,17 @@ public class TestAutoCB extends OpMode {
                         Constants.foresightConfig.maxPathSpeed.at(1.0)
                 );
     }
+
     private Path goIntakeFlower2(){
         return line(flower2Pose, flower2IntakePose).constant(flower2Pose)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.6)
+                );
+    }
+    private Path goRetryFlower2(){
+        Path retryOut = Paths.line(flower2IntakePose, flower2ResetPose).constant(flower2Pose);
+        Path retryIn = Paths.line(flower2ResetPose, flower2IntakePose).constant(flower2Pose);
+        return Paths.path(retryOut, retryIn)
                 .with(
                         Constants.foresightConfig.maxPathSpeed.at(0.6)
                 );
@@ -98,6 +118,12 @@ public class TestAutoCB extends OpMode {
                 intake.intakeSeconds(2.3)
         );
     }
+    private Command retryFlower1(){
+        return parallel(
+                follow(follower, goRetryFlower1()),
+                intake.intakeSeconds(2.3)
+        );
+    }
     private Command outFlower1(){
         return sequential(
                 follow(follower, goOutFlower1()),
@@ -122,6 +148,12 @@ public class TestAutoCB extends OpMode {
                 intake.intakeSeconds(2.3)
         );
     }
+    private Command retryFlower2(){
+        return parallel(
+                follow(follower, goRetryFlower2()),
+                intake.intakeSeconds(2.3)
+        );
+    }
     private Command outFlower2(){
         return sequential(
                 follow(follower, goOutFlower2()),
@@ -142,10 +174,12 @@ public class TestAutoCB extends OpMode {
             launchers.pollenLaunchSeconds(2.5, 2305),
                 flower1(),
                 intakeFlower1(),
+                retryFlower1(),
                 outFlower1(),
                 secondLaunch(),
                 flower2(),
                 intakeFlower2(),
+                retryFlower2(),
                 outFlower2(),
                 thirdLaunch()
 
